@@ -1,0 +1,17 @@
+# Source material from the client (not served by the site)
+*.pdf
+WhatsApp Image *.jpeg
+assets/originals/
+assets/cutouts/
+
+# Local tooling
+.claude/
+
+# OS clutter
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Processed shots not used on the page yet
+assets/products/vmw-72v-30ah.jpg
+assets/products/vmw-72v-30ah-connector.jpg
