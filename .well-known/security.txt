@@ -1,0 +1,5 @@
+# Report security issues with vmwindustries.com to the contact below.
+Contact: mailto:industriesvmw@gmail.com
+Expires: 2027-12-13T18:29:59.000Z
+Preferred-Languages: en
+Canonical: https://vmwindustries.com/.well-known/security.txt

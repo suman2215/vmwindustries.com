@@ -1,0 +1,5 @@
+# https://vmwindustries.com/robots.txt
+User-agent: *
+Allow: /
+
+Sitemap: https://vmwindustries.com/sitemap.xml
