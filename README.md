@@ -43,8 +43,10 @@ If another site puts the page in a frame, `theme-init.js` hides it, which defend
 The stylesheet's base rules are a complete, still page. `script.js` adds the class `anim` to `<html>` only when the visitor's system allows motion, and that class turns on every scroll effect. With JavaScript off, or with reduced motion on, the page shows the same content without moving.
 
 - **Teardown (`.tear`)**: the battery is five transparent images with the same frame. All were rendered with one flat (orthographic) camera, so sliding them up and down looks like real parts separating. If you replace one, keep the 1000 × 900 frame and the same camera.
-- **Vision line (`.line`)**: five 1400 × 900 images that join edge to edge into one conveyor. On large screens the section pins and scrolls sideways; on phones it is a normal list.
-- **Waste-to-metal pictures (`.swap`)**: each card holds two images. Hover, tap or the keyboard switches between them.
+- **Vision line (`.line`)**: five 1400 × 900 images that join edge to edge into one conveyor. The section pins and scrolls sideways at every size. On phones and upright tablets (`.is-narrow`) it stops at each machine, and the words change over in one fixed place underneath. If the words can't fit on the screen it falls back to a normal list.
+- **Waste-to-metal pictures (`.swap`)**: each card holds two images. Hover, tap or the keyboard switches between them. On touch screens the switch also plays by itself as a card scrolls to mid-screen, until the visitor taps that card.
+- **Other hover effects on touch screens**: tapping the pack illustration opens it up, tapping an engraving photo zooms in where you tapped, and the pack at the front of the carousel lifts as it reaches mid-screen.
+- **Phone toolbars**: scroll progress is measured from the pinned element, not the window, so nothing jumps when the address bar hides. The conveyor's layout (`.is-narrow`, `.is-low`) is chosen from the height with the toolbar showing, for the same reason. Keep `unpinned` in `script.js` identical to the matching media query in `styles.css`.
 - **Our pack (`.build-frame`)**: works like the teardown, in reverse. Frame: 900 × 1000.
 
 The pictures in `assets/line/` are illustrations, not photographs of VMW's plant. Replace them with real photographs of the works when you have them.

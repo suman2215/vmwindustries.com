@@ -97,6 +97,7 @@
     var update = function (i, announce) {
       if (i === current) return;
       current = i;
+      slides.forEach(function (s, j) { s.classList.toggle('is-front', j === i); });
       picks.forEach(function (p, j) {
         if (j === i) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current');
       });
@@ -183,12 +184,17 @@
   });
   chips.forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
 
-  /* Waste-to-metal pictures: hover, focus, or tap ------------------------- */
+  // no hover on touch screens: the same effects run from scrolling and taps
+  var touch = window.matchMedia('(hover: none), (pointer: coarse)');
+
+  /* Waste-to-metal pictures: hover, focus, tap, or (touch) scroll ---------- */
+  var previews = [];
   Array.prototype.forEach.call(doc.querySelectorAll('.swap'), function (card) {
     var pic = card.querySelector('.swap-pic');
     var btn = card.querySelector('.swap-btn');
     var text = card.querySelector('.swap-btn-t');
     var pinned = false;
+    var chosen = false;
     var show = function (out) {
       card.classList.toggle('is-out', out);
       text.textContent = out ? 'See what goes in' : 'See what comes out';
@@ -198,8 +204,18 @@
     pic.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') show(pinned); });
     btn.addEventListener('click', function () {
       // always do what the label says
+      chosen = true;
       pinned = !card.classList.contains('is-out');
       show(pinned);
+    });
+    // scrolling plays the change once a picture is well in view, until it's tapped
+    previews.push(function (vh, order) {
+      if (chosen) return;
+      var r = pic.getBoundingClientRect();
+      var mid = (r.top + r.height / 2) / vh;
+      var out = card.classList.contains('is-out');
+      if (!out && mid < 0.54 - order * 0.05) show(true);
+      else if (out && mid > 0.72) show(false);
     });
   });
 
@@ -225,21 +241,26 @@
   var parts = Array.prototype.slice.call(doc.querySelectorAll('.part'));
   var headerH = 72;
   var panDistance = 0;
+  var stopW = 0;
+  var tearPin = doc.querySelector('.tear-pin');
+  var linePin = doc.querySelector('.line-pin');
+  var packs = doc.querySelector('.carousel-track');
+  // must match the "don't pin" query in the stylesheet
+  var unpinned = window.matchMedia('(max-height: 260px), (max-height: 490px) and (max-width: 559px), (max-height: 540px) and (max-width: 339px)');
   var set = function (el, name, value) { el.style.setProperty(name, value); };
   var num = function (n) { return n.toFixed(4); };
   // how far an element has travelled up the screen: 0 entering, 1 leaving
   var travel = function (r, vh) { return clamp((vh - r.top) / (vh + r.height)); };
 
   function drawTear(vh) {
-    // short screens get the unpinned layout (max-height: 540px in the stylesheet)
-    if (vh <= 540) {
+    if (unpinned.matches) {
       ['--e', '--f', '--g', '--b1', '--b2', '--b3', '--d2'].forEach(function (n) { tear.style.removeProperty(n); });
       beats.forEach(function (el) { el.classList.remove('is-off'); });
       return;
     }
     var r = tear.getBoundingClientRect();
     if (r.bottom < 0) return;
-    var p = clamp((headerH - r.top) / (r.height - (vh - headerH)));
+    var p = clamp((headerH - r.top) / (r.height - tearPin.offsetHeight));
     var e = ease(ramp(p, 0.05, 0.36));
     var g = ease(ramp(p, 0.6, 0.8));
     set(tear, '--e', num(e));
@@ -258,9 +279,18 @@
     var r = line.getBoundingClientRect();
     if (r.bottom < 0 || r.top > vh) return;
     if (line.classList.contains('is-pan')) {
-      var p = clamp((headerH - r.top) / (r.height - (vh - headerH)));
-      set(lineTrack, '--x', (-p * panDistance).toFixed(1) + 'px');
+      var p = clamp((headerH - r.top) / (r.height - linePin.offsetHeight));
+      var x = -p * panDistance;
       var here = Math.min(stops.length - 1, Math.floor(p * stops.length));
+      if (line.classList.contains('is-narrow')) {
+        // rest at each machine, then roll on to the next
+        var last = stops.length - 1;
+        var leg = Math.min(last - 1, Math.floor(p * last));
+        var at = leg + ease(ramp(p * last - leg, 0.2, 0.8));
+        here = Math.round(at);
+        x = Math.min(0, Math.max(window.innerWidth - stopW * stops.length, window.innerWidth / 2 - stopW * (at + 0.5)));
+      }
+      set(lineTrack, '--x', x.toFixed(1) + 'px');
       stops.forEach(function (s, i) { s.classList.toggle('is-here', i === here); });
     } else {
       stops.forEach(function (s) {
@@ -270,12 +300,21 @@
   }
 
   function drawRest(vh) {
-    var wide = window.innerWidth > 760;
+    var wide = window.innerWidth > 1080 && !touch.matches;
+    if (touch.matches) {
+      // side by side they follow one another; stacked they each wait their turn
+      var row = window.innerWidth > 699;
+      previews.forEach(function (play, i) { play(vh, row ? i : 0); });
+      if (packs) {
+        var pr = packs.getBoundingClientRect();
+        packs.classList.toggle('is-near', pr.top < vh * 0.55 && pr.bottom > vh * 0.3);
+      }
+    }
     swaps.forEach(function (el) {
       var r = el.parentNode.getBoundingClientRect();
       if (r.bottom < -200 || r.top > vh + 200) return;
       var k = Number(el.getAttribute('data-drift'));
-      set(el, '--drift', wide ? ((1 - ease(ramp(travel(r, vh), 0, 0.55))) * k * 90).toFixed(1) + 'px' : '0px');
+      set(el, '--drift', wide ? ((1 - ease(ramp(travel(r, vh), 0, 0.36))) * k * 90).toFixed(1) + 'px' : '0px');
     });
     if (steps) {
       var s = ramp(vh - steps.getBoundingClientRect().top, vh * 0.15, vh * 0.62);
@@ -310,21 +349,32 @@
     var head = doc.querySelector('.site-header');
     if (head) headerH = head.offsetHeight;
     if (line && lineTrack) {
-      var pan = window.innerWidth > 860 && window.innerHeight >= 580;
-      line.classList.toggle('is-pan', pan);
+      // hold the page's length while testing, or the browser may lose the reader's place
+      line.style.minHeight = line.offsetHeight + 'px';
+      line.classList.add('is-pan');
+      set(line, '--vw', root.clientWidth + 'px');
+      // the screen height with a phone's toolbar showing: unlike innerHeight, it
+      // stays the same when the toolbar hides, so the layout can't switch mid-scroll
+      var screenH = linePin.offsetHeight + headerH;
+      var narrow = window.innerWidth <= 860 || screenH < 580 || screenH > window.innerWidth;
+      var low = screenH < 580 && window.innerWidth >= 560;
+      line.classList.toggle('is-narrow', narrow);
+      line.classList.toggle('is-low', low);
       // large text or a short window: if the words would be cut off, don't pin
+      var lineHead = doc.querySelector('.line-head');
+      var pan = lineHead.offsetHeight + lineTrack.offsetHeight + (narrow ? 12 : 24) <= linePin.clientHeight;
+      line.classList.toggle('is-pan', pan);
+      line.classList.toggle('is-narrow', pan && narrow);
+      line.classList.toggle('is-low', pan && low);
       if (pan) {
-        var pin = doc.querySelector('.line-pin');
-        var lineHead = doc.querySelector('.line-head');
-        pan = lineHead.offsetHeight + lineTrack.offsetHeight + 24 <= pin.clientHeight;
-        line.classList.toggle('is-pan', pan);
-      }
-      if (pan) {
-        panDistance = Math.max(0, lineTrack.scrollWidth - window.innerWidth);
-        line.style.height = Math.round(panDistance + window.innerHeight - headerH) + 'px';
+        stopW = stops[0].offsetWidth;
+        panDistance = Math.max(0, stopW * stops.length - window.innerWidth);
+        // measured from the pin, not the window, so a phone's address bar can't change it
+        line.style.height = Math.round((narrow ? Math.max(stopW, 340) * 4.4 : panDistance) + linePin.offsetHeight) + 'px';
       } else {
         line.style.height = '';
       }
+      line.style.minHeight = '';
     }
     queue();
   }
@@ -352,7 +402,7 @@
     moving = false;
     root.classList.remove('anim');
     if (watcher) watcher.disconnect();
-    if (line) { line.classList.remove('is-pan'); line.style.height = ''; }
+    if (line) { line.classList.remove('is-pan', 'is-narrow', 'is-low'); line.style.height = ''; }
     [tear, build, spectrum, steps].forEach(function (el) { if (el) el.removeAttribute('style'); });
   }
   if (!reduceMotion.matches) startMotion();
@@ -369,15 +419,25 @@
     if (!moving || !beat || !beat.classList.contains('is-off')) return;
     var at = [0, 0.45, 0.9][beats.indexOf(beat)];
     var top = tear.getBoundingClientRect().top + window.pageYOffset - headerH;
-    window.scrollTo(0, top + at * (tear.offsetHeight - (window.innerHeight - headerH)));
+    window.scrollTo(0, top + at * (tear.offsetHeight - tearPin.offsetHeight));
   });
 
-  // Photos of the engraved lids zoom toward the pointer
+  if (build) build.addEventListener('click', function () {
+    if (touch.matches && moving) build.classList.toggle('is-open');
+  });
+
+  // Photos of the engraved lids zoom toward the pointer, or where you tap
   Array.prototype.forEach.call(doc.querySelectorAll('.loupe'), function (el) {
-    el.addEventListener('pointermove', function (e) {
+    var aim = function (e) {
       var r = el.getBoundingClientRect();
       set(el, '--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
       set(el, '--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+    };
+    el.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') aim(e); });
+    el.addEventListener('click', function (e) {
+      if (!el.classList.contains('is-zoomed')) aim(e);
+      if (!touch.matches) return;
+      el.classList.toggle('is-zoomed');
     });
   });
 
