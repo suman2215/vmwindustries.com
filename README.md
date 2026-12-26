@@ -9,10 +9,11 @@ This is the website of VMW Industries Ltd. It is a static, one-page site served 
 | `index.html` | The page: all copy, structured data (JSON-LD), meta tags |
 | `styles.css` | All styles. Light and dark themes are CSS custom properties at the top. |
 | `theme-init.js` | Runs before paint to apply a saved theme choice |
-| `script.js` | Theme toggle, mobile menu, product carousel, enquiry form |
+| `script.js` | Theme toggle, mobile menu, product carousel, enquiry form, and all scroll and hover motion |
 | `404.html` | Page shown for unknown URLs |
 | `fonts/` | Self-hosted Big Shoulders Display and Hanken Grotesk (SIL Open Font License) |
-| `assets/img/` | WebP product images and wordmark |
+| `assets/img/` | WebP product photos and wordmark |
+| `assets/line/` | 3D-rendered illustrations: battery parts, waste and recovered metals, the five conveyor stages |
 | `assets/icons/`, `favicon.ico`, `site.webmanifest` | Browser and home-screen icons |
 | `assets/og/vmw-og.jpg` | Preview image used when the link is shared (1200 × 630) |
 | `robots.txt`, `sitemap.xml` | For search engines |
@@ -36,6 +37,17 @@ Every page carries a strict Content-Security-Policy in a `<meta>` tag, because G
 - **Every committed file is public.** GitHub Pages serves the whole repository, dotfiles included, so keep client originals and notes out of git (see `.gitignore`).
 
 If another site puts the page in a frame, `theme-init.js` hides it, which defends against clickjacking. GitHub Pages can't send the `frame-ancestors` header that would block framing outright.
+
+## How the motion works
+
+The stylesheet's base rules are a complete, still page. `script.js` adds the class `anim` to `<html>` only when the visitor's system allows motion, and that class turns on every scroll effect. With JavaScript off, or with reduced motion on, the page shows the same content without moving.
+
+- **Teardown (`.tear`)**: the battery is five transparent images with the same frame. All were rendered with one flat (orthographic) camera, so sliding them up and down looks like real parts separating. If you replace one, keep the 1000 × 900 frame and the same camera.
+- **Vision line (`.line`)**: five 1400 × 900 images that join edge to edge into one conveyor. On large screens the section pins and scrolls sideways; on phones it is a normal list.
+- **Waste-to-metal pictures (`.swap`)**: each card holds two images. Hover, tap or the keyboard switches between them.
+- **Our pack (`.build-frame`)**: works like the teardown, in reverse. Frame: 900 × 1000.
+
+The pictures in `assets/line/` are illustrations, not photographs of VMW's plant. Replace them with real photographs of the works when you have them.
 
 ## Yearly upkeep
 

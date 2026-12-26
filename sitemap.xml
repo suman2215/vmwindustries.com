@@ -2,7 +2,18 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://vmwindustries.com/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://vmwindustries.com/assets/line/in-lead.webp</image:loc></image:image>
+    <image:image><image:loc>https://vmwindustries.com/assets/line/out-lead.webp</image:loc></image:image>
+    <image:image><image:loc>https://vmwindustries.com/assets/line/in-ewaste.webp</image:loc></image:image>
+    <image:image><image:loc>https://vmwindustries.com/assets/line/out-ewaste.webp</image:loc></image:image>
+    <image:image><image:loc>https://vmwindustries.com/assets/line/in-lithium.webp</image:loc></image:image>
+    <image:image><image:loc>https://vmwindustries.com/assets/line/out-lithium.webp</image:loc></image:image>
+    <image:image><image:loc>https://vmwindustries.com/assets/line/line-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://vmwindustries.com/assets/line/line-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://vmwindustries.com/assets/line/line-3.webp</image:loc></image:image>
+    <image:image><image:loc>https://vmwindustries.com/assets/line/line-4.webp</image:loc></image:image>
+    <image:image><image:loc>https://vmwindustries.com/assets/line/line-5.webp</image:loc></image:image>
     <image:image><image:loc>https://vmwindustries.com/assets/img/pack-25v-200ah.webp</image:loc></image:image>
     <image:image><image:loc>https://vmwindustries.com/assets/img/pack-72v-30ah.webp</image:loc></image:image>
     <image:image><image:loc>https://vmwindustries.com/assets/img/pack-60v-30ah.webp</image:loc></image:image>

@@ -183,6 +183,204 @@
   });
   chips.forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
 
+  /* Waste-to-metal pictures: hover, focus, or tap ------------------------- */
+  Array.prototype.forEach.call(doc.querySelectorAll('.swap'), function (card) {
+    var pic = card.querySelector('.swap-pic');
+    var btn = card.querySelector('.swap-btn');
+    var text = card.querySelector('.swap-btn-t');
+    var pinned = false;
+    var show = function (out) {
+      card.classList.toggle('is-out', out);
+      text.textContent = out ? 'See what goes in' : 'See what comes out';
+    };
+    // hover previews; a click or tap holds the picture where it is
+    pic.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') show(true); });
+    pic.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') show(pinned); });
+    btn.addEventListener('click', function () {
+      // always do what the label says
+      pinned = !card.classList.contains('is-out');
+      show(pinned);
+    });
+  });
+
+  /* Scroll-driven motion --------------------------------------------------
+     Everything below only runs when motion is welcome. `.anim` on <html>
+     switches the stylesheet from its still layout to the moving one. */
+  var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+  var ramp = function (p, a, b) { return clamp((p - a) / (b - a)); };
+  var ease = function (t) { return t * t * (3 - 2 * t); };
+
+  var tear = doc.querySelector('.tear');
+  var line = doc.querySelector('.line');
+  var lineTrack = doc.querySelector('.line-track');
+  var stops = Array.prototype.slice.call(doc.querySelectorAll('.stop'));
+  var swaps = Array.prototype.slice.call(doc.querySelectorAll('.swap'));
+  var steps = doc.querySelector('.steps');
+  var stepItems = Array.prototype.slice.call(doc.querySelectorAll('.steps li'));
+  var build = doc.querySelector('.build-frame');
+  var spectrum = doc.querySelector('.spectrum');
+  var field = doc.querySelector('.ipo');
+  var fieldImg = doc.querySelector('.ipo-img');
+  var beats = Array.prototype.slice.call(doc.querySelectorAll('.beat'));
+  var parts = Array.prototype.slice.call(doc.querySelectorAll('.part'));
+  var headerH = 72;
+  var panDistance = 0;
+  var set = function (el, name, value) { el.style.setProperty(name, value); };
+  var num = function (n) { return n.toFixed(4); };
+  // how far an element has travelled up the screen: 0 entering, 1 leaving
+  var travel = function (r, vh) { return clamp((vh - r.top) / (vh + r.height)); };
+
+  function drawTear(vh) {
+    // short screens get the unpinned layout (max-height: 540px in the stylesheet)
+    if (vh <= 540) {
+      ['--e', '--f', '--g', '--b1', '--b2', '--b3', '--d2'].forEach(function (n) { tear.style.removeProperty(n); });
+      beats.forEach(function (el) { el.classList.remove('is-off'); });
+      return;
+    }
+    var r = tear.getBoundingClientRect();
+    if (r.bottom < 0) return;
+    var p = clamp((headerH - r.top) / (r.height - (vh - headerH)));
+    var e = ease(ramp(p, 0.05, 0.36));
+    var g = ease(ramp(p, 0.6, 0.8));
+    set(tear, '--e', num(e));
+    set(tear, '--f', num(ease(ramp(p, 0.54, 0.72))));
+    set(tear, '--g', num(g));
+    var b = [1 - ramp(p, 0.09, 0.17), Math.min(ramp(p, 0.19, 0.27), 1 - ramp(p, 0.54, 0.6)), ramp(p, 0.7, 0.79)];
+    set(tear, '--b1', num(b[0]));
+    set(tear, '--b2', num(b[1]));
+    set(tear, '--b3', num(b[2]));
+    set(tear, '--d2', p > 0.4 ? '-1' : '1');
+    beats.forEach(function (el, i) { el.classList.toggle('is-off', b[i] < 0.5); });
+    parts.forEach(function (el, i) { el.classList.toggle('is-on', p > 0.25 + i * 0.03 && p < 0.56); });
+  }
+
+  function drawLine(vh) {
+    var r = line.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > vh) return;
+    if (line.classList.contains('is-pan')) {
+      var p = clamp((headerH - r.top) / (r.height - (vh - headerH)));
+      set(lineTrack, '--x', (-p * panDistance).toFixed(1) + 'px');
+      var here = Math.min(stops.length - 1, Math.floor(p * stops.length));
+      stops.forEach(function (s, i) { s.classList.toggle('is-here', i === here); });
+    } else {
+      stops.forEach(function (s) {
+        set(s, '--pan', ((0.5 - travel(s.getBoundingClientRect(), vh)) * 13).toFixed(2) + '%');
+      });
+    }
+  }
+
+  function drawRest(vh) {
+    var wide = window.innerWidth > 760;
+    swaps.forEach(function (el) {
+      var r = el.parentNode.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > vh + 200) return;
+      var k = Number(el.getAttribute('data-drift'));
+      set(el, '--drift', wide ? ((1 - ease(ramp(travel(r, vh), 0, 0.55))) * k * 90).toFixed(1) + 'px' : '0px');
+    });
+    if (steps) {
+      var s = ramp(vh - steps.getBoundingClientRect().top, vh * 0.15, vh * 0.62);
+      set(steps, '--s', num(s));
+      stepItems.forEach(function (li, i) { li.classList.toggle('is-done', s >= (i / stepItems.length) + 0.01); });
+    }
+    if (build) set(build, '--e', num(1 - ease(ramp(travel(build.getBoundingClientRect(), vh), 0.22, 0.52))));
+    if (spectrum) set(spectrum, '--na', num(ease(ramp(travel(spectrum.getBoundingClientRect(), vh), 0.24, 0.44))));
+    if (field && fieldImg) {
+      var f = field.getBoundingClientRect();
+      if (f.bottom > 0 && f.top < vh) set(fieldImg, '--py', ((travel(f, vh) - 0.5) * 24).toFixed(2) + '%');
+    }
+  }
+
+  var moving = false;
+  var queued = false;
+  function draw() {
+    queued = false;
+    if (!moving) return;
+    var vh = window.innerHeight;
+    if (tear) drawTear(vh);
+    if (line) drawLine(vh);
+    drawRest(vh);
+  }
+  function queue() {
+    if (queued || !moving) return;
+    queued = true;
+    window.requestAnimationFrame(draw);
+  }
+  function measure() {
+    if (!moving) return;
+    var head = doc.querySelector('.site-header');
+    if (head) headerH = head.offsetHeight;
+    if (line && lineTrack) {
+      var pan = window.innerWidth > 860 && window.innerHeight >= 580;
+      line.classList.toggle('is-pan', pan);
+      // large text or a short window: if the words would be cut off, don't pin
+      if (pan) {
+        var pin = doc.querySelector('.line-pin');
+        var lineHead = doc.querySelector('.line-head');
+        pan = lineHead.offsetHeight + lineTrack.offsetHeight + 24 <= pin.clientHeight;
+        line.classList.toggle('is-pan', pan);
+      }
+      if (pan) {
+        panDistance = Math.max(0, lineTrack.scrollWidth - window.innerWidth);
+        line.style.height = Math.round(panDistance + window.innerHeight - headerH) + 'px';
+      } else {
+        line.style.height = '';
+      }
+    }
+    queue();
+  }
+
+  var arrivals = Array.prototype.slice.call(doc.querySelectorAll('[data-in]'));
+  var watcher = null;
+  function startMotion() {
+    if (moving || !('IntersectionObserver' in window)) return;
+    moving = true;
+    root.classList.add('anim');
+    watcher = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting && en.boundingClientRect.top > 0) return;
+        en.target.classList.add('is-in');
+        watcher.unobserve(en.target);
+      });
+    }, { rootMargin: '0px 0px -14% 0px' });
+    arrivals.forEach(function (el) { watcher.observe(el); });
+    measure();
+    draw();
+    // text wraps differently once the web fonts arrive, so check the fit again
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(measure);
+  }
+  function stopMotion() {
+    moving = false;
+    root.classList.remove('anim');
+    if (watcher) watcher.disconnect();
+    if (line) { line.classList.remove('is-pan'); line.style.height = ''; }
+    [tear, build, spectrum, steps].forEach(function (el) { if (el) el.removeAttribute('style'); });
+  }
+  if (!reduceMotion.matches) startMotion();
+  if (reduceMotion.addEventListener) {
+    reduceMotion.addEventListener('change', function () { if (reduceMotion.matches) stopMotion(); else startMotion(); });
+  }
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', measure);
+  window.addEventListener('load', measure);
+
+  // Tabbing to a button inside a faded-out panel scrolls to where it shows
+  if (tear) tear.addEventListener('focusin', function (e) {
+    var beat = e.target.closest('.beat');
+    if (!moving || !beat || !beat.classList.contains('is-off')) return;
+    var at = [0, 0.45, 0.9][beats.indexOf(beat)];
+    var top = tear.getBoundingClientRect().top + window.pageYOffset - headerH;
+    window.scrollTo(0, top + at * (tear.offsetHeight - (window.innerHeight - headerH)));
+  });
+
+  // Photos of the engraved lids zoom toward the pointer
+  Array.prototype.forEach.call(doc.querySelectorAll('.loupe'), function (el) {
+    el.addEventListener('pointermove', function (e) {
+      var r = el.getBoundingClientRect();
+      set(el, '--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+      set(el, '--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+    });
+  });
+
   /* Enquiry form: validates, then opens the visitor's email app ---------- */
   var form = doc.getElementById('enquiry');
   if (form) {
@@ -207,7 +405,7 @@
       var phone = clean(phoneField.value, 20);
       var message = clean(form.elements.message.value, 1500);
       var chosen = form.elements.topic.value;
-      var topics = ['Buy batteries', 'Become a dealer', 'Sell used batteries', 'Investor enquiry', 'Something else'];
+      var topics = Array.prototype.map.call(form.elements.topic.options, function (o) { return o.value; });
       if (topics.indexOf(chosen) === -1) chosen = 'Something else';
 
       var nameError = name ? '' : 'Enter your name so we know who to reply to.';
@@ -226,7 +424,7 @@
       var subject = chosen + ' - ' + name;
       var head = ['Name: ' + name, 'Phone: ' + phone, 'Enquiry: ' + chosen, '', ''].join('\r\n');
       var build = function (msg) {
-        return 'mailto:industriesvmw@gmail.com?subject=' + encodeURIComponent(subject) +
+        return 'mailto:enquiries@vmwindustries.com?subject=' + encodeURIComponent(subject) +
           '&body=' + encodeURIComponent(head + msg);
       };
       // Some mail apps refuse or cut mailto links much past 2,000 characters
@@ -240,7 +438,7 @@
       }
       formStatus.textContent = shortened
         ? 'Your message was too long for an email link, so it was shortened. Your email app should open: paste the rest of your message into the email before sending.'
-        : 'Your email app should open with this enquiry ready to send. If it doesn’t, write to industriesvmw@gmail.com or call 98294 24421.';
+        : 'Your email app should open with this enquiry ready to send. If it doesn’t, write to enquiries@vmwindustries.com or call 98294 24421.';
       window.location.href = build(chars.join(''));
     });
 
