@@ -8,7 +8,7 @@ This is the website of VMW Industries Ltd. It is a static, one-page site served 
 | --- | --- |
 | `index.html` | The page: all copy, structured data (JSON-LD), meta tags |
 | `styles.css` | All styles. Light and dark themes are CSS custom properties at the top. |
-| `theme-init.js` | Runs before paint to apply a saved theme choice |
+| `theme-init.js` | Runs before paint: applies a saved theme choice and switches on the moving layout |
 | `script.js` | Theme toggle, mobile menu, product carousel, enquiry form, and all scroll and hover motion |
 | `404.html` | Page shown for unknown URLs |
 | `fonts/` | Self-hosted Big Shoulders Display and Hanken Grotesk (SIL Open Font License) |
@@ -40,16 +40,20 @@ If another site puts the page in a frame, `theme-init.js` hides it, which defend
 
 ## How the motion works
 
-The stylesheet's base rules are a complete, still page. `script.js` adds the class `anim` to `<html>` only when the visitor's system allows motion, and that class turns on every scroll effect. With JavaScript off, or with reduced motion on, the page shows the same content without moving.
+The stylesheet's base rules are a complete, still page. The class `anim` on `<html>` turns on every scroll effect. `theme-init.js` adds it before the first paint, only when the visitor's system allows motion, so the opening doesn't jump as it loads. If `script.js` never runs, the class is taken off again. With JavaScript off, or with reduced motion on, the page shows the same content without moving.
 
 - **Teardown (`.tear`)**: the battery is five transparent images with the same frame. All were rendered with one flat (orthographic) camera, so sliding them up and down looks like real parts separating. If you replace one, keep the 1000 × 900 frame and the same camera.
-- **Vision line (`.line`)**: five 1400 × 900 images that join edge to edge into one conveyor. The section pins and scrolls sideways at every size. On phones and upright tablets (`.is-narrow`) it stops at each machine, and the words change over in one fixed place underneath. If the words can't fit on the screen it falls back to a normal list.
+- **Vision line (`.line`)**: five 1400 × 900 images that join edge to edge into one conveyor. The section pins and scrolls sideways at every size, resting at each machine while the words change over in one fixed place underneath. The five-step index above it shows progress and jumps to a stage. `.is-narrow` is the one-column version for phones and upright tablets. Phones load the smaller `line-N-s.webp` files (900 × 579), so replace both sizes together. If the words can't fit on the screen it falls back to a normal list.
 - **Waste-to-metal pictures (`.swap`)**: each card holds two images. Hover, tap or the keyboard switches between them. On touch screens the switch also plays by itself as a card scrolls to mid-screen, until the visitor taps that card.
-- **Other hover effects on touch screens**: tapping the pack illustration opens it up, tapping an engraving photo zooms in where you tapped, and the pack at the front of the carousel lifts as it reaches mid-screen.
+- **Buttons on pictures (`.tap-btn`)**: "Open the pack" and "Zoom in" are real buttons, so they work by tap and from the keyboard. With a mouse, pointing zooms the photos and lifts the lid a little. On touch screens the pack at the front of the carousel lifts as it reaches mid-screen.
 - **Phone toolbars**: scroll progress is measured from the pinned element, not the window, so nothing jumps when the address bar hides. The conveyor's layout (`.is-narrow`, `.is-low`) is chosen from the height with the toolbar showing, for the same reason. Keep `unpinned` in `script.js` identical to the matching media query in `styles.css`.
 - **Our pack (`.build-frame`)**: works like the teardown, in reverse. Frame: 900 × 1000.
 
 The pictures in `assets/line/` are illustrations, not photographs of VMW's plant. Replace them with real photographs of the works when you have them.
+
+## How enquiries work
+
+Buttons marked `data-topic` go to the form and set its topic, title and hint (`topicText` in `script.js`). `data-pack` also starts the message with the chosen pack. The form opens the visitor's email app, because a static site cannot send mail itself. "Copy the message" appears afterwards for people with no email app.
 
 ## Yearly upkeep
 

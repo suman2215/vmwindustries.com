@@ -9,7 +9,7 @@
   var darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
   /* Theme ---------------------------------------------------------------- */
-  var themeBtn = doc.querySelector('.theme-toggle');
+  var themeBtns = Array.prototype.slice.call(doc.querySelectorAll('.theme-toggle, .theme-row'));
   var themeColors = { light: '#F0F1EB', dark: '#151A0F' };
 
   function activeTheme() {
@@ -19,19 +19,19 @@
   }
   function syncTheme() {
     var theme = activeTheme();
-    if (themeBtn) themeBtn.setAttribute('aria-pressed', String(theme === 'dark'));
+    themeBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(theme === 'dark')); });
     doc.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
       if (root.hasAttribute('data-theme')) m.setAttribute('content', themeColors[theme]);
     });
   }
-  if (themeBtn) {
-    themeBtn.addEventListener('click', function () {
+  themeBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
       var next = activeTheme() === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
       try { localStorage.setItem('vmw-theme', next); } catch (e) { /* storage blocked */ }
       syncTheme();
     });
-  }
+  });
   if (darkQuery.addEventListener) darkQuery.addEventListener('change', syncTheme);
   syncTheme();
 
@@ -67,12 +67,65 @@
     });
   }
 
-  /* Enquiry topic preselection ------------------------------------------ */
+  /* Mark the section being read in the menu ------------------------------ */
+  if (nav && 'IntersectionObserver' in window) {
+    var navLinks = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]'));
+    var inside = [];
+    var inView = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        inside = inside.filter(function (sec) { return sec !== en.target; });
+        if (en.isIntersecting) inside.push(en.target);
+      });
+      var now = inside[inside.length - 1];
+      // lithium recycling is part of the vision
+      var hash = now ? '#' + (now.id === 'lithium' ? 'vision' : now.id) : '';
+      navLinks.forEach(function (a) {
+        if (hash && a.getAttribute('href') === hash) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    }, { rootMargin: '-45% 0px -54% 0px' });
+    Array.prototype.forEach.call(doc.querySelectorAll('main > section'), function (sec) { inView.observe(sec); });
+  }
+
+  /* Enquiry form follows the button that led to it ----------------------- */
   var topic = doc.getElementById('f-topic');
+  var details = doc.getElementById('f-msg');
+  var formTitle = doc.getElementById('enquiry-h');
+  var hint = doc.getElementById('f-msg-hint');
+  var topicText = {
+    'Sell used batteries': ['Get a price for your used batteries', 'What you have, roughly how much, and your town. For example: 500 kg of used inverter batteries, Jaipur.'],
+    'Recycle e-waste or lithium': ['Tell us about your e-waste or lithium', 'What you have, roughly how much, and your town.'],
+    'Buy batteries': ['Ask about a battery', 'What you want to power, how many you need, and the voltage of your present battery if you know it.'],
+    'Become a dealer': ['Become a VMW dealer', 'Your town, and what you sell now.'],
+    'Research partnership': ['Talk to us about research', 'Your organisation, and what you would like to work on.'],
+    'Investor enquiry': ['Send an investor enquiry', 'Your organisation, and what you would like to know.'],
+    'Something else': ['Send an enquiry', 'How can we help?']
+  };
+  // the lines we start a message with, so we can tell them from the visitor's own words
+  var ownLines = Array.prototype.map.call(doc.querySelectorAll('[data-pack]'), function (a) { return 'About the ' + a.getAttribute('data-pack') + ': '; });
+  function wordForm(words) {
+    if (formTitle) formTitle.textContent = words[0];
+    if (hint) hint.textContent = words[1];
+  }
+  function followTopic(name, pack) {
+    var words = topicText[name];
+    if (!topic || !words) return;
+    topic.value = name;
+    wordForm(words);
+    if (!details) return;
+    // swap our own line for the new pack; never touch what the visitor typed
+    var next = pack ? 'About the ' + pack + ': ' : '';
+    var own = ownLines.filter(function (l) { return details.value.indexOf(l) === 0; })[0] || '';
+    var typed = details.value.slice(own.length);
+    if (!typed || (own && next)) details.value = next + typed;
+  }
   doc.addEventListener('click', function (e) {
     var link = e.target.closest('[data-topic]');
-    if (link && topic) topic.value = link.getAttribute('data-topic');
+    if (link) followTopic(link.getAttribute('data-topic'), link.getAttribute('data-pack'));
   });
+  if (topic) topic.addEventListener('change', function () { followTopic(topic.value, ''); });
+  // coming back to the page restores the chosen topic, but not the words that go with it
+  window.addEventListener('pageshow', function () { if (topic && topic.selectedIndex > 0) wordForm(topicText[topic.value]); });
 
   /* Product carousel (WAI-ARIA APG carousel, scroll-snap based) ---------- */
   var track = doc.getElementById('pack-track');
@@ -195,6 +248,7 @@
     var text = card.querySelector('.swap-btn-t');
     var pinned = false;
     var chosen = false;
+    var playedAt = -Infinity;
     var show = function (out) {
       card.classList.toggle('is-out', out);
       text.textContent = out ? 'See what goes in' : 'See what comes out';
@@ -203,20 +257,57 @@
     pic.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') show(true); });
     pic.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') show(pinned); });
     btn.addEventListener('click', function () {
-      // always do what the label says
       chosen = true;
-      pinned = !card.classList.contains('is-out');
+      // a tap that lands just as the picture changes by itself meant the old label: keep the metal
+      var justPlayed = window.performance.now() - playedAt < 800;
+      pinned = justPlayed || !card.classList.contains('is-out');
       show(pinned);
     });
     // scrolling plays the change once a picture is well in view, until it's tapped
-    previews.push(function (vh, order) {
+    previews.push(function (vh, order, stacked) {
       if (chosen) return;
       var r = pic.getBoundingClientRect();
       var mid = (r.top + r.height / 2) / vh;
       var out = card.classList.contains('is-out');
-      if (!out && mid < 0.54 - order * 0.05) show(true);
-      else if (out && mid > 0.72) show(false);
+      if (!out && mid < (stacked ? 0.66 : 0.54) - order * 0.05) { playedAt = window.performance.now(); show(true); }
+      else if (out && mid > (stacked ? 0.88 : 0.72)) show(false);
     });
+  });
+
+  /* Fetch the moving pictures before they're needed ------------------------
+     A lazy image inside the conveyor only starts loading once it slides into
+     view, which on a slow connection leaves a gap where the machine should be.
+     So the conveyor starts as soon as the opening has loaded (phones get small
+     files, about 150 KB in all), and the rest when the reader is a few screens away. */
+  var fetchNow = function (selector) {
+    Array.prototype.forEach.call(doc.querySelectorAll(selector), function (img) { img.loading = 'eager'; });
+  };
+  var saveData = navigator.connection && navigator.connection.saveData;
+  if (!saveData) {
+    if (doc.readyState === 'complete') fetchNow('.line img');
+    else window.addEventListener('load', function () { fetchNow('.line img'); });
+  }
+  if ('IntersectionObserver' in window) {
+    [['#recycling', '.line img, .yields img'], ['#vision', '.build-frame img, .ipo-img']].forEach(function (pair) {
+      var from = doc.querySelector(pair[0]);
+      if (!from) return;
+      var near = new IntersectionObserver(function (entries) {
+        if (!entries.some(function (en) { return en.isIntersecting; })) return;
+        near.disconnect();
+        fetchNow(pair[1]);
+      }, { rootMargin: '150% 0px 150% 0px' });
+      near.observe(from);
+    });
+  }
+
+  /* Links to a far part of the page go straight there: gliding past twenty
+     screens of pinned scenes is slow and makes people dizzy ----------------- */
+  doc.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    var to = a && a.getAttribute('href').length > 1 && doc.getElementById(a.getAttribute('href').slice(1));
+    if (!to || Math.abs(to.getBoundingClientRect().top) < window.innerHeight * 2) return;
+    root.style.scrollBehavior = 'auto';
+    window.setTimeout(function () { root.style.scrollBehavior = ''; }, 120);
   });
 
   /* Scroll-driven motion --------------------------------------------------
@@ -230,6 +321,7 @@
   var line = doc.querySelector('.line');
   var lineTrack = doc.querySelector('.line-track');
   var stops = Array.prototype.slice.call(doc.querySelectorAll('.stop'));
+  var stages = Array.prototype.slice.call(doc.querySelectorAll('.line-index button'));
   var swaps = Array.prototype.slice.call(doc.querySelectorAll('.swap'));
   var steps = doc.querySelector('.steps');
   var stepItems = Array.prototype.slice.call(doc.querySelectorAll('.steps li'));
@@ -280,18 +372,18 @@
     if (r.bottom < 0 || r.top > vh) return;
     if (line.classList.contains('is-pan')) {
       var p = clamp((headerH - r.top) / (r.height - linePin.offsetHeight));
-      var x = -p * panDistance;
-      var here = Math.min(stops.length - 1, Math.floor(p * stops.length));
-      if (line.classList.contains('is-narrow')) {
-        // rest at each machine, then roll on to the next
-        var last = stops.length - 1;
-        var leg = Math.min(last - 1, Math.floor(p * last));
-        var at = leg + ease(ramp(p * last - leg, 0.2, 0.8));
-        here = Math.round(at);
-        x = Math.min(0, Math.max(window.innerWidth - stopW * stops.length, window.innerWidth / 2 - stopW * (at + 0.5)));
-      }
+      // rest at each machine, then roll on to the next
+      var last = stops.length - 1;
+      var leg = Math.min(last - 1, Math.floor(p * last));
+      var at = leg + ease(ramp(p * last - leg, 0.2, 0.8));
+      var here = Math.round(at);
+      var x = Math.min(0, Math.max(root.clientWidth - stopW * stops.length, root.clientWidth / 2 - stopW * (at + 0.5)));
       set(lineTrack, '--x', x.toFixed(1) + 'px');
       stops.forEach(function (s, i) { s.classList.toggle('is-here', i === here); });
+      stages.forEach(function (b, i) {
+        set(b, '--done', num(clamp(at - i + 1)));
+        if (i === here) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      });
     } else {
       stops.forEach(function (s) {
         set(s, '--pan', ((0.5 - travel(s.getBoundingClientRect(), vh)) * 13).toFixed(2) + '%');
@@ -304,7 +396,7 @@
     if (touch.matches) {
       // side by side they follow one another; stacked they each wait their turn
       var row = window.innerWidth > 699;
-      previews.forEach(function (play, i) { play(vh, row ? i : 0); });
+      previews.forEach(function (play, i) { play(vh, row ? i : 0, !row); });
       if (packs) {
         var pr = packs.getBoundingClientRect();
         packs.classList.toggle('is-near', pr.top < vh * 0.55 && pr.bottom > vh * 0.3);
@@ -368,7 +460,7 @@
       line.classList.toggle('is-low', pan && low);
       if (pan) {
         stopW = stops[0].offsetWidth;
-        panDistance = Math.max(0, stopW * stops.length - window.innerWidth);
+        panDistance = Math.max(1500, stopW * stops.length - root.clientWidth);
         // measured from the pin, not the window, so a phone's address bar can't change it
         line.style.height = Math.round((narrow ? Math.max(stopW, 340) * 4.4 : panDistance) + linePin.offsetHeight) + 'px';
       } else {
@@ -384,7 +476,7 @@
   function startMotion() {
     if (moving || !('IntersectionObserver' in window)) return;
     moving = true;
-    root.classList.add('anim');
+    root.classList.add('anim'); // already there on a first visit: see theme-init.js
     watcher = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (!en.isIntersecting && en.boundingClientRect.top > 0) return;
@@ -398,6 +490,12 @@
     // text wraps differently once the web fonts arrive, so check the fit again
     if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(measure);
   }
+  stages.forEach(function (b, i) {
+    b.addEventListener('click', function () {
+      var top = line.getBoundingClientRect().top + window.pageYOffset - headerH;
+      window.scrollTo(0, Math.round(top + i / (stages.length - 1) * (line.offsetHeight - linePin.offsetHeight)));
+    });
+  });
   function stopMotion() {
     moving = false;
     root.classList.remove('anim');
@@ -406,6 +504,8 @@
     [tear, build, spectrum, steps].forEach(function (el) { if (el) el.removeAttribute('style'); });
   }
   if (!reduceMotion.matches) startMotion();
+  if (!moving) root.classList.remove('anim');
+  root.setAttribute('data-ready', '');
   if (reduceMotion.addEventListener) {
     reduceMotion.addEventListener('change', function () { if (reduceMotion.matches) stopMotion(); else startMotion(); });
   }
@@ -422,22 +522,29 @@
     window.scrollTo(0, top + at * (tear.offsetHeight - tearPin.offsetHeight));
   });
 
-  if (build) build.addEventListener('click', function () {
-    if (touch.matches && moving) build.classList.toggle('is-open');
+  var buildBtn = doc.querySelector('.build-btn');
+  if (build && buildBtn) buildBtn.addEventListener('click', function () {
+    var open = build.classList.toggle('is-open');
+    buildBtn.querySelector('.tap-t').textContent = open ? 'Close the pack' : 'Open the pack';
   });
 
-  // Photos of the engraved lids zoom toward the pointer, or where you tap
+  // Photos of the engraved lids zoom toward the pointer, where you tap, or
+  // (from the keyboard) onto the engraving itself
   Array.prototype.forEach.call(doc.querySelectorAll('.loupe'), function (el) {
-    var aim = function (e) {
+    var btn = el.querySelector('.loupe-btn');
+    var aim = function (x, y) { set(el, '--mx', x.toFixed(1) + '%'); set(el, '--my', y.toFixed(1) + '%'); };
+    var aimAt = function (e) {
       var r = el.getBoundingClientRect();
-      set(el, '--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
-      set(el, '--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+      aim((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100);
     };
-    el.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') aim(e); });
-    el.addEventListener('click', function (e) {
-      if (!el.classList.contains('is-zoomed')) aim(e);
-      if (!touch.matches) return;
-      el.classList.toggle('is-zoomed');
+    el.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') aimAt(e); });
+    btn.addEventListener('click', function (e) {
+      var keyboard = e.detail === 0;
+      if (!keyboard && !touch.matches) return; // a mouse already zooms by pointing
+      var zoomed = el.classList.toggle('is-zoomed');
+      btn.querySelector('.tap-t').textContent = zoomed ? 'Zoom out' : 'Zoom in';
+      if (!zoomed) return;
+      if (keyboard) { var at = btn.getAttribute('data-aim').split(' '); aim(Number(at[0]), Number(at[1])); } else aimAt(e);
     });
   });
 
@@ -451,6 +558,8 @@
       // drop control characters (keeps newlines in the message), trim, cap length
       return String(value).replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, '').trim().slice(0, max);
     };
+    // numbers pasted from contacts can carry invisible direction marks
+    var cleanPhone = function (value) { return clean(String(value).replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, ''), 20); };
     var setError = function (field, message) {
       var err = doc.getElementById(field.id + '-err');
       field.setAttribute('aria-invalid', message ? 'true' : 'false');
@@ -462,7 +571,7 @@
       var nameField = form.elements.name;
       var phoneField = form.elements.phone;
       var name = clean(nameField.value, 80).replace(/\s+/g, ' ');
-      var phone = clean(phoneField.value, 20);
+      var phone = cleanPhone(phoneField.value);
       var message = clean(form.elements.message.value, 1500);
       var chosen = form.elements.topic.value;
       var topics = Array.prototype.map.call(form.elements.topic.options, function (o) { return o.value; });
@@ -499,7 +608,23 @@
       formStatus.textContent = shortened
         ? 'Your message was too long for an email link, so it was shortened. Your email app should open: paste the rest of your message into the email before sending.'
         : 'Your email app should open with this enquiry ready to send. If it doesn’t, write to enquiries@vmwindustries.com or call 98294 24421.';
+      if (copyBtn && navigator.clipboard) {
+        copyBtn.hidden = false;
+      }
       window.location.href = build(chars.join(''));
+    });
+
+    // no email app on this phone: the message can still be pasted anywhere
+    var copyBtn = form.querySelector('.form-copy');
+    if (copyBtn) copyBtn.addEventListener('click', function () {
+      // read the form now, in case something was changed after pressing Send
+      var f = form.elements;
+      var copyText = ['Name: ' + clean(f.name.value, 80), 'Phone: ' + cleanPhone(f.phone.value), 'Enquiry: ' + f.topic.value, '', clean(f.message.value, 1500)].join('\n');
+      navigator.clipboard.writeText(copyText).then(function () {
+        formStatus.textContent = 'Copied. Paste it into an email to enquiries@vmwindustries.com, or call 98294 24421 and tell us instead.';
+      }, function () {
+        formStatus.textContent = 'The message could not be copied. Call 98294 24421 instead.';
+      });
     });
 
     ['name', 'phone'].forEach(function (key) {

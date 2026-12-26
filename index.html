@@ -136,6 +136,7 @@
           <li><a href="#company">Company</a></li>
           <li><a href="#faq">FAQ</a></li>
           <li class="nav-contact"><a href="#contact">Contact</a></li>
+          <li class="nav-theme"><button class="theme-row" type="button" aria-pressed="false">Dark theme<span class="switch" aria-hidden="true"></span></button></li>
         </ul>
       </nav>
 
@@ -168,9 +169,10 @@
               <h1 id="hero-h">We turn used batteries back into metal</h1>
               <p class="lede">VMW Industries recycles used lead-acid batteries in Jaipur. <span class="nb">E-waste</span> and lithium batteries come next. The goal after that is a sodium battery made in India.</p>
               <div class="actions">
-                <a class="btn btn-gold" href="#contact" data-topic="Sell used batteries">Sell used batteries</a>
+                <a class="btn btn-gold" href="#enquiry" data-topic="Sell used batteries">Sell used batteries</a>
                 <a class="btn btn-line" href="#vision">See our vision</a>
               </div>
+              <p class="beat-note">Tell us the type and weight. <span class="wide-only">We give a price and arrange collection or drop-off.</span> <a href="#selling">How selling works</a></p>
             </div>
             <div class="beat beat-2">
               <h2>Most of a <span class="nb">lead-acid</span> battery is lead</h2>
@@ -179,7 +181,7 @@
             <div class="beat beat-3">
               <h2>And lead never wears out</h2>
               <p>It can be melted, refined and cast into new plates again and again, with no loss in quality. Every old battery is the start of a new one.</p>
-              <a class="btn btn-ink" href="#contact" data-topic="Sell used batteries">Get a price for used batteries</a>
+              <a class="btn btn-ink" href="#enquiry" data-topic="Sell used batteries">Get a price for used batteries</a>
             </div>
           </div>
 
@@ -241,12 +243,14 @@
               <button class="swap-btn" type="button"><span class="swap-btn-t">See what comes out</span><span class="visually-hidden">: lithium batteries</span></button>
             </div>
             <h3>Lithium batteries</h3>
-            <p class="swap-state">Set to be our main work</p>
+            <p class="swap-state">Planned as our main business</p>
             <p>Cells and packs from electric vehicles, <span class="nb">e-rickshaws</span> and solar storage.</p>
           </article>
         </div>
 
-        <div class="sell">
+        <p class="pic-note">These pictures are illustrations, not photos of our works.</p>
+
+        <div class="sell" id="selling">
           <h3 class="h-sub" id="process-h">Selling your old batteries to us</h3>
           <ol class="steps" aria-labelledby="process-h">
             <li><h4>Tell us what you have</h4><p>Call or send the form with the type and a rough quantity.</p></li>
@@ -255,8 +259,8 @@
             <li><h4>The metal goes back to work</h4><p>Recovered lead returns to manufacturing.</p></li>
           </ol>
           <div class="actions">
-            <a class="btn btn-gold" href="#contact" data-topic="Sell used batteries">Get a price for used batteries</a>
-            <a class="btn btn-line" href="tel:+917023910612">Call 70239 10612</a>
+            <a class="btn btn-gold" href="#enquiry" data-topic="Sell used batteries">Get a price for used batteries</a>
+            <a class="btn btn-line" href="tel:+919829424421">Call 98294 24421</a>
           </div>
         </div>
       </div>
@@ -266,31 +270,57 @@
     <section class="line" id="vision" aria-labelledby="vision-h">
       <div class="line-pin">
         <div class="wrap line-head">
-          <h2 id="vision-h">Our vision: from scrap to sodium</h2>
+          <h2 id="vision-h">Our vision: <span class="nb">from scrap to sodium</span></h2>
           <p>Five stages on one line. Recycling comes first, and everything after it is built on that.</p>
+          <ol class="line-index" aria-label="Go to a stage">
+            <li><button type="button">Lead-acid</button></li>
+            <li><button type="button"><span class="nb">E-waste</span></button></li>
+            <li><button type="button">Lithium</button></li>
+            <li><button type="button">New packs</button></li>
+            <li><button type="button">Sodium</button></li>
+          </ol>
         </div>
         <ol class="line-track">
           <li class="stop">
-            <img src="assets/line/line-1.webp" alt="Used lead-acid batteries enter machine 1 on a conveyor and leave as lead ingots" width="1400" height="900" loading="lazy">
+            <picture><source media="(max-width: 699px)" srcset="assets/line/line-1-s.webp" width="900" height="579"><img src="assets/line/line-1.webp" alt="Used lead-acid batteries enter machine 1 on a conveyor and leave as lead ingots" width="1400" height="900" loading="lazy"></picture>
             <div class="stop-copy"><h3>Recycle used lead-acid batteries</h3><p class="stop-state">Running today</p><p>Old inverter, car and truck batteries come in. Lead goes back out, ready to be used again.</p></div>
           </li>
           <li class="stop">
-            <img src="assets/line/line-2.webp" alt="Circuit boards and a phone enter machine 2 and leave as coiled copper and aluminium" width="1400" height="900" loading="lazy">
+            <picture><source media="(max-width: 699px)" srcset="assets/line/line-2-s.webp" width="900" height="579"><img src="assets/line/line-2.webp" alt="Circuit boards and a phone enter machine 2 and leave as coiled copper and aluminium" width="1400" height="900" loading="lazy"></picture>
             <div class="stop-copy"><h3>Recycle <span class="nb">e-waste</span></h3><p class="stop-state">Next</p><p>Electronic waste of every kind, taken apart and processed for the metals inside.</p></div>
           </li>
           <li class="stop">
-            <img src="assets/line/line-3.webp" alt="Used lithium cells and a pack enter machine 3 and leave as aluminium, copper and white lithium compound" width="1400" height="900" loading="lazy">
-            <div class="stop-copy"><h3>Recycle lithium batteries</h3><p class="stop-state">Set to be our main work</p><p>Every lithium battery in use today will need recycling one day. Recovering what&rsquo;s in them will be the centre of our business.</p></div>
+            <picture><source media="(max-width: 699px)" srcset="assets/line/line-3-s.webp" width="900" height="579"><img src="assets/line/line-3.webp" alt="Used lithium cells and a pack enter machine 3 and leave as aluminium, copper and white lithium compound" width="1400" height="900" loading="lazy"></picture>
+            <div class="stop-copy"><h3>Recycle lithium batteries</h3><p class="stop-state">Planned as our main business</p><p>Cells and packs, taken apart for the aluminium, copper and lithium inside.</p></div>
           </li>
           <li class="stop">
-            <img src="assets/line/line-4.webp" alt="Cells, copper and a circuit board enter machine 4 and leave as two finished VMW battery packs" width="1400" height="900" loading="lazy">
-            <div class="stop-copy"><h3>Build new lithium batteries</h3><p class="stop-state">First packs on sale</p><p>For inverters, solar and <span class="nb">e-bikes</span> now. Grid storage and more electric vehicles to follow.</p></div>
+            <picture><source media="(max-width: 699px)" srcset="assets/line/line-4-s.webp" width="900" height="579"><img src="assets/line/line-4.webp" alt="Cells, copper and a circuit board enter machine 4 and leave as two finished VMW battery packs" width="1400" height="900" loading="lazy"></picture>
+            <div class="stop-copy"><h3>Build new lithium batteries</h3><p class="stop-state">First packs on sale</p><p>For inverters, solar, <span class="nb">e-bikes</span> and <span class="nb">e-rickshaws</span> now. Packs for grid storage and other electric vehicles to follow.</p></div>
           </li>
           <li class="stop">
-            <img src="assets/line/line-5.webp" alt="A heap of salt crystals enters machine 5 and leaves as rows of yellow sodium cells" width="1400" height="900" loading="lazy">
+            <picture><source media="(max-width: 699px)" srcset="assets/line/line-5-s.webp" width="900" height="579"><img src="assets/line/line-5.webp" alt="A heap of salt crystals enters machine 5 and leaves as rows of yellow sodium cells" width="1400" height="900" loading="lazy"></picture>
             <div class="stop-copy"><h3>Launch a sodium battery in India</h3><p class="stop-state">The goal</p><p>R&amp;D with a government laboratory, an agreement with the government, and sodium cells we make ourselves.</p></div>
           </li>
         </ol>
+      </div>
+    </section>
+
+    <!-- Lithium recycling: planned as the main business ---------------------- -->
+    <section class="section lithium" id="lithium" aria-labelledby="lithium-h">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="lithium-h" data-in="left">Lithium recycling is where we&rsquo;re headed</h2>
+          <div data-in="right">
+            <p>Every lithium battery in use today, in electric vehicles, <span class="nb">e-rickshaws</span> and solar storage, will need recycling one day. What&rsquo;s inside them is worth getting back.</p>
+            <p>We plan to make this our main business. It isn&rsquo;t running yet, but if you already have lithium batteries to clear, tell us and we&rsquo;ll say what we can take.</p>
+            <a class="btn btn-ink" href="#enquiry" data-topic="Recycle e-waste or lithium">Tell us what you have</a>
+          </div>
+        </div>
+        <ul class="yields" aria-label="What can be recovered from a lithium battery">
+          <li><img src="assets/line/m-aluminium.webp" alt="Stacked aluminium ingots" width="640" height="560" loading="lazy"><span>Aluminium</span></li>
+          <li><img src="assets/line/m-copper.webp" alt="A coil of copper" width="640" height="560" loading="lazy"><span>Copper</span></li>
+          <li><img src="assets/line/m-lithium.webp" alt="A heap of white lithium compound" width="640" height="560" loading="lazy"><span>Lithium compounds</span></li>
+        </ul>
       </div>
     </section>
 
@@ -306,7 +336,7 @@
             <li><strong>Make</strong><span>Manufacture the sodium cells ourselves.</span></li>
             <li><strong>Launch</strong><span>Sign an MoU with the government and launch the battery in India.</span></li>
           </ol>
-          <a class="btn btn-line" href="#contact" data-topic="Research partnership">Talk to us about research</a>
+          <a class="btn btn-line" href="#enquiry" data-topic="Research partnership">Talk to us about research</a>
         </div>
 
         <figure class="spectrum" data-in="right">
@@ -352,11 +382,11 @@
         <div class="build">
           <div class="build-copy">
             <h2 id="batteries-h">We put batteries together, too</h2>
-            <p>Knowing how a battery comes apart is a good way to learn how to build one. Our lithium iron phosphate (LFP) packs are assembled in Jaipur for inverters, solar, UPS backup, <span class="nb">e-bikes</span> and <span class="nb">e-rickshaws</span>. Grid storage and more electric vehicles are planned.</p>
-            <p>LFP stays stable under heat, lasts thousands of charge cycles and contains no cobalt. Every pack has a battery management system (BMS) that guards against overcharging, deep discharge and overheating.</p>
+            <p>Our lithium iron phosphate (LFP) packs are assembled in Jaipur for inverters, solar, UPS backup, <span class="nb">e-bikes</span> and <span class="nb">e-rickshaws</span>. LFP stays stable under heat, lasts thousands of charge cycles and contains no cobalt, and a battery management system (BMS) in every pack guards against overcharging, deep discharge and overheating. Packs for grid storage and more kinds of electric vehicle are planned.</p>
             <a class="btn btn-gold" href="#pack-finder">Find a pack</a>
           </div>
           <figure class="build-fig">
+          <div class="build-pic">
           <div class="build-frame" role="img" aria-label="Illustration of a VMW lithium pack shown in parts: case, eight lithium cells, copper busbars, battery management board and lid">
             <img class="pk pk-case" src="assets/line/pk-case.webp" alt="" width="900" height="1000" loading="lazy">
             <img class="pk pk-cells" src="assets/line/pk-cells.webp" alt="" width="900" height="1000" loading="lazy">
@@ -365,7 +395,9 @@
             <img class="pk pk-case" src="assets/line/pk-casefront.webp" alt="" width="900" height="1000" loading="lazy">
             <img class="pk pk-lid" src="assets/line/pk-lid.webp" alt="" width="900" height="1000" loading="lazy">
           </div>
-          <figcaption>Illustration of how a pack goes together. <span class="hint-anim"><span class="hint-hover">Point at it</span><span class="hint-touch">Tap it</span> to open it up.</span></figcaption>
+          <button class="tap-btn build-btn" type="button"><span class="tap-t">Open the pack</span></button>
+          </div>
+          <figcaption>Illustration of how a pack goes together.</figcaption>
           </figure>
         </div>
 
@@ -373,8 +405,8 @@
         <div class="chooser">
           <p class="chooser-q" id="chooser-q">What do you need to power?</p>
           <div class="chooser-options" role="group" aria-labelledby="chooser-q">
-            <button type="button" class="chip" data-fit="72v 60v 25v" data-say="For e-rickshaws: the 72V 30Ah and 60V 30Ah packs, or the 25.6V 200Ah smart battery."><span class="nb">E-rickshaw</span></button>
-            <button type="button" class="chip" data-fit="72v 60v 25v" data-say="For e-bikes: the 72V 30Ah and 60V 30Ah packs, or the 25.6V 200Ah smart battery."><span class="nb">E-bike</span></button>
+            <button type="button" class="chip" data-fit="72v 60v 25v" data-say="For e-rickshaws: the 72V 30Ah and 60V 30Ah packs, or the 25.6V 200Ah smart battery. Check the voltage marked on your present battery first."><span class="nb">E-rickshaw</span></button>
+            <button type="button" class="chip" data-fit="72v 60v 25v" data-say="For e-bikes: the 72V 30Ah and 60V 30Ah packs, or the 25.6V 200Ah smart battery. Check the voltage marked on your present battery first."><span class="nb">E-bike</span></button>
             <button type="button" class="chip" data-fit="25v" data-say="For inverters and solar: the 25.6V 200Ah smart battery.">Inverter and solar</button>
             <button type="button" class="chip" data-fit="25v" data-say="For UPS and backup power: the 25.6V 200Ah smart battery.">UPS and backup</button>
             <button type="button" class="chip" data-fit="custom" data-say="Something else: tell us the vehicle or load and we'll recommend a pack.">Something else</button>
@@ -404,7 +436,7 @@
           <div class="carousel-track" id="pack-track">
             <article class="slide" id="pack-25v" data-key="25v" role="group" aria-roledescription="slide" aria-label="1 of 4: 25.6V 200Ah">
               <div class="slide-stage" data-v="25.6V">
-                <img src="assets/img/pack-25v-200ah.webp" alt="VMW 25.6V 200Ah smart LFP battery in a black metal case with stainless steel handles" width="583" height="645" loading="lazy">
+                <img src="assets/img/pack-25v-200ah.webp" alt="VMW 25.6V 200Ah smart LFP battery in a black metal case with stainless steel handles" width="596" height="664" loading="lazy">
               </div>
               <div class="slide-plate">
                 <p class="sticker"><span>25.6V</span> <span>200AH</span></p>
@@ -417,13 +449,13 @@
                 </ul>
                 <p class="use">For inverter and solar storage, <span class="nb">e-bikes</span> and <span class="nb">e-rickshaws</span>, UPS and backup, home and industrial energy.</p>
                 <p class="warranty"><span class="warranty-n">60</span> <span>month warranty</span></p>
-                <a class="btn btn-gold" href="#contact" data-topic="Buy batteries">Ask about the 25.6V battery</a>
+                <a class="btn btn-gold" href="#enquiry" data-topic="Buy batteries" data-pack="25.6V 200Ah battery">Ask about the 25.6V battery</a>
               </div>
             </article>
 
             <article class="slide" id="pack-72v" data-key="72v" role="group" aria-roledescription="slide" aria-label="2 of 4: 72V 30Ah">
               <div class="slide-stage" data-v="72V">
-                <img src="assets/img/pack-72v-30ah.webp" alt="VMW 72V 30Ah lithium-LFP battery with VMW label, carry handle and power cables" width="439" height="565" loading="lazy">
+                <img src="assets/img/pack-72v-30ah.webp" alt="VMW 72V 30Ah lithium-LFP battery with VMW label, carry handle and power cables" width="447" height="573" loading="lazy">
               </div>
               <div class="slide-plate">
                 <p class="sticker"><span>72V</span> <span>30AH</span></p>
@@ -435,13 +467,13 @@
                 </ul>
                 <p class="use">For <span class="nb">e-bikes</span> and <span class="nb">e-rickshaws</span>.</p>
                 <p class="warranty"><span class="warranty-n">24</span> <span>month warranty</span></p>
-                <a class="btn btn-gold" href="#contact" data-topic="Buy batteries">Ask about the 72V pack</a>
+                <a class="btn btn-gold" href="#enquiry" data-topic="Buy batteries" data-pack="72V 30Ah pack">Ask about the 72V pack</a>
               </div>
             </article>
 
             <article class="slide" id="pack-60v" data-key="60v" role="group" aria-roledescription="slide" aria-label="3 of 4: 60V 30Ah">
               <div class="slide-stage" data-v="60V">
-                <img src="assets/img/pack-60v-30ah.webp" alt="VMW 60V 30Ah lithium-LFP battery with carry handle and Anderson connector" width="701" height="621" loading="lazy">
+                <img src="assets/img/pack-60v-30ah.webp" alt="VMW 60V 30Ah lithium-LFP battery with carry handle and Anderson connector" width="709" height="629" loading="lazy">
               </div>
               <div class="slide-plate">
                 <p class="sticker"><span>60V</span> <span>30AH</span></p>
@@ -453,7 +485,7 @@
                 </ul>
                 <p class="use">For <span class="nb">e-bikes</span> and <span class="nb">e-rickshaws</span>.</p>
                 <p class="warranty"><span class="warranty-n">24</span> <span>month warranty</span></p>
-                <a class="btn btn-gold" href="#contact" data-topic="Buy batteries">Ask about the 60V pack</a>
+                <a class="btn btn-gold" href="#enquiry" data-topic="Buy batteries" data-pack="60V 30Ah pack">Ask about the 60V pack</a>
               </div>
             </article>
 
@@ -475,7 +507,7 @@
                 <p class="sticker sticker-blank"><span>Your V</span> <span>Your AH</span></p>
                 <h3>Need another voltage or capacity?</h3>
                 <p class="use">Tell us the vehicle or the load you want to run, and we'll recommend a pack.</p>
-                <a class="btn btn-gold" href="#contact" data-topic="Buy batteries">Ask for a recommendation</a>
+                <a class="btn btn-gold" href="#enquiry" data-topic="Buy batteries">Ask for a recommendation</a>
               </div>
             </article>
           </div>
@@ -485,7 +517,7 @@
         <div class="trace" id="trace">
           <div class="trace-copy">
             <h3 class="h-sub">Every pack can be traced</h3>
-            <p>Each battery is marked with its model, batch and BMS serial number, so any pack can be traced back to when it was built and which management system protects it. <span class="hint-hover">Point at a photo</span><span class="hint-touch">Tap a photo</span> to read the engraving.</p>
+            <p>Each battery is marked with its model, batch and BMS serial number, so any pack can be traced back to when it was built and which management system protects it.</p>
             <p class="engraving">
               <span class="visually-hidden">Engraving on a 72V 30Ah pack:</span>
               <span>JK-SM 72-30AH</span>
@@ -495,11 +527,11 @@
           </div>
           <div class="trace-photos">
             <figure class="trace-photo">
-              <div class="loupe"><img src="assets/img/lid-72v-30ah.webp" alt="Top of a 72V 30Ah pack: chrome handle, Anderson connector and engraved model, batch and BMS serial numbers" width="1140" height="601" loading="lazy"></div>
+              <div class="loupe"><img src="assets/img/lid-72v-30ah.webp" alt="Top of a 72V 30Ah pack: chrome handle, Anderson connector and engraved model, batch and BMS serial numbers" width="1140" height="601" loading="lazy"><button class="tap-btn loupe-btn" type="button" data-aim="52 97"><span class="tap-t">Zoom in</span><span class="visually-hidden"> on the 72V 30Ah engraving</span></button></div>
               <figcaption>72V 30Ah: model JK-SM 72-30AH with its BMS serial</figcaption>
             </figure>
             <figure class="trace-photo">
-              <div class="loupe"><img src="assets/img/lid-60v-30ah.webp" alt="Top of a 60V 30Ah pack: batch label, engraved serial and BMS number, and model label BL 24-6030 with barcode" width="950" height="721" loading="lazy"></div>
+              <div class="loupe"><img src="assets/img/lid-60v-30ah.webp" alt="Top of a 60V 30Ah pack: batch label, engraved serial and BMS number, and model label BL 24-6030 with barcode" width="950" height="721" loading="lazy"><button class="tap-btn loupe-btn" type="button" data-aim="45 25"><span class="tap-t">Zoom in</span><span class="visually-hidden"> on the 60V 30Ah engraving</span></button></div>
               <figcaption>60V 30Ah: batch J-2026-223, model BL 24-6030</figcaption>
             </figure>
           </div>
@@ -513,7 +545,7 @@
       <div class="wrap ipo-copy" data-in="left">
         <h2 id="listing-h">We plan to take VMW public</h2>
         <p>Our long-term goal is to list VMW Industries Ltd. on the stock exchange. We&rsquo;ll publish investor information here as that work moves forward.</p>
-        <a class="btn btn-gold" href="#contact" data-topic="Investor enquiry">Send an investor enquiry</a>
+        <a class="btn btn-gold" href="#enquiry" data-topic="Investor enquiry">Send an investor enquiry</a>
       </div>
     </section>
 
@@ -522,7 +554,7 @@
       <div class="wrap company-grid">
         <div class="company-copy" data-in="left">
           <h2 id="company-h">About VMW Industries</h2>
-          <p>VMW Industries Ltd. is a unit of LICKO, headquartered in Jaipur. We are a recycling company first: we take used batteries apart and put their metal back into use. <span class="nb">E-waste</span> is next, and lithium battery recycling is set to be our main work. We also build lithium packs, and we&rsquo;re working toward a sodium battery that India can make for itself.</p>
+          <p>VMW Industries Ltd. is a unit of LICKO, headquartered in Jaipur. We are a recycling company first: we take used batteries apart and put their metal back into use. <span class="nb">E-waste</span> is next, and lithium battery recycling is planned as our main business. We also build lithium packs, and we&rsquo;re working toward a sodium battery that India can make for itself.</p>
         </div>
         <div class="people" data-in="right">
           <h3 class="h-minor">Leadership</h3>
@@ -543,11 +575,11 @@
         <div class="faq">
           <details>
             <summary><span>Do you buy used batteries?</span></summary>
-            <p>Yes. We buy used lead-acid batteries from inverters, cars, trucks and UPS systems. <a href="#contact" data-topic="Sell used batteries">Tell us what you have</a> and roughly how much, and we'll give you a price and arrange collection or drop-off.</p>
+            <p>Yes. We buy used lead-acid batteries from inverters, cars, trucks and UPS systems. <a href="#enquiry" data-topic="Sell used batteries">Tell us what you have</a> and roughly how much, and we'll give you a price and arrange collection or drop-off.</p>
           </details>
           <details>
             <summary><span>Do you take lithium batteries and <span class="nb">e-waste</span>?</span></summary>
-            <p>Lead-acid recycling is running today. <span class="nb">E-waste</span> and lithium battery recycling come next. If you have either, <a href="#contact" data-topic="Recycle e-waste or lithium">send us the details</a> and we'll tell you what we can take.</p>
+            <p>Lead-acid recycling is running today. <span class="nb">E-waste</span> and lithium battery recycling come next. If you have either, <a href="#enquiry" data-topic="Recycle e-waste or lithium">send us the details</a> and we'll tell you what we can take.</p>
           </details>
           <details>
             <summary><span>What happens to a used lead-acid battery?</span></summary>
@@ -571,7 +603,7 @@
           </details>
           <details>
             <summary><span>Can I become a VMW dealer?</span></summary>
-            <p>Call us on <a href="tel:+919829424421">98294 24421</a>, <a href="tel:+917023910612">70239 10612</a> or <a href="tel:+916350422522">63504 22522</a>, or <a href="#contact" data-topic="Become a dealer">send an enquiry about becoming a dealer</a>, and we'll reply.</p>
+            <p>Call us on <a href="tel:+919829424421">98294 24421</a>, <a href="tel:+917023910612">70239 10612</a> or <a href="tel:+916350422522">63504 22522</a>, or <a href="#enquiry" data-topic="Become a dealer">send an enquiry about becoming a dealer</a>, and we'll reply.</p>
           </details>
           <details>
             <summary><span>Where is VMW Industries located?</span></summary>
@@ -603,8 +635,9 @@
           </address>
         </div>
 
-        <form class="enquiry" id="enquiry" action="mailto:enquiries@vmwindustries.com" method="post" enctype="text/plain">
-          <h3 class="h-sub">Send an enquiry</h3>
+        <form class="enquiry" id="enquiry" tabindex="-1" aria-labelledby="enquiry-h" action="mailto:enquiries@vmwindustries.com" method="post" enctype="text/plain">
+          <h3 class="h-sub" id="enquiry-h">Send an enquiry</h3>
+          <p class="enquiry-call">Prefer to call? <a href="tel:+919829424421">98294 24421</a></p>
           <div class="field">
             <label for="f-name">Your name</label>
             <input id="f-name" name="name" type="text" autocomplete="name" maxlength="80" required aria-describedby="f-name-err">
@@ -629,11 +662,13 @@
           </div>
           <div class="field">
             <label for="f-msg">Details</label>
-            <textarea id="f-msg" name="message" rows="5" maxlength="1500" placeholder="For example: 500 kg of used inverter batteries, or 20 units of 72V 30Ah for e-rickshaws"></textarea>
+            <p class="field-hint" id="f-msg-hint">What you have or need, roughly how much, and your town.</p>
+            <textarea id="f-msg" name="message" rows="5" maxlength="1500" aria-describedby="f-msg-hint"></textarea>
           </div>
           <button class="btn btn-gold" type="submit">Send enquiry by email</button>
           <p class="form-note">This opens your email app with the message ready to send.</p>
           <p class="form-status" role="status" aria-live="polite"></p>
+          <button class="btn btn-line form-copy" type="button" hidden>Copy the message</button>
         </form>
       </div>
     </section>
@@ -659,7 +694,7 @@
           <li><a href="#contact">Contact</a></li>
         </ul>
       </nav>
-      <p class="copy">&copy; <span id="year">2026</span> VMW Industries Ltd. All rights reserved.</p>
+      <p class="copy">Recycling, conveyor and metal pictures on this page are illustrations.<br>&copy; <span id="year">2026</span> VMW Industries Ltd. All rights reserved.</p>
     </div>
   </footer>
 </body>
